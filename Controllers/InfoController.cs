@@ -15,6 +15,6 @@ public class InfoController : ControllerBase
         name = "StudyHub API",
         description = "Student study planner and public data API",
         endpoints = new[] { "/api/tasks", "/api/tasks/stats", "/api/explore/weather", "/api/explore/books",
-            "/api/explore/rates", "/api/explore/holidays" }
+            "/api/explore/forecast", "/api/explore/rates", "/api/explore/convert", "/api/explore/holidays", "/api/admin/summary" }
     });
 }

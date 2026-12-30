@@ -71,7 +71,7 @@ public class ExploreController(PublicApiClient publicApi) : ControllerBase
     public async Task<IActionResult> Holidays([FromQuery] string country = "US", [FromQuery] int? year = null, CancellationToken ct = default)
     {
         int selectedYear = year ?? DateTime.UtcNow.Year;
-        if (!Regex.IsMatch(country ?? "", "^[A-Za-z]{2}$") ||
+        if (string.IsNullOrWhiteSpace(country) || !Regex.IsMatch(country, "^[A-Za-z]{2}$") ||
             selectedYear < DateTime.UtcNow.Year || selectedYear > DateTime.UtcNow.Year + 5)
             return Invalid("Provide a two-letter country code and a year from the current year to five years ahead.");
         return await CallProvider("Nager.Holidays",

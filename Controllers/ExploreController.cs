@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +11,7 @@ public class ExploreController(PublicApiClient publicApi) : ControllerBase
 {
     // Open-Meteo: current weather
     [HttpGet("weather")]
-    public async Task<IActionResult> Weather([FromQuery] double latitude, [FromQuery] double longitude, CancellationToken ct)
+    public async Task<IActionResult> Weather([FromQuery] double? latitude, [FromQuery] double? longitude, CancellationToken ct)
     {
         if (!ValidCoordinates(latitude, longitude)) return Invalid("Latitude must be -90 to 90 and longitude -180 to 180.");
         var url = FormattableString.Invariant($"https://api.open-meteo.com/v1/forecast?latitude={latitude}&longitude={longitude}&current=temperature_2m,wind_speed_10m,weather_code");
@@ -20,7 +19,7 @@ public class ExploreController(PublicApiClient publicApi) : ControllerBase
     }
 
     [HttpGet("forecast")]
-    public async Task<IActionResult> Forecast([FromQuery] double latitude, [FromQuery] double longitude, [FromQuery] int days = 3, CancellationToken ct = default)
+    public async Task<IActionResult> Forecast([FromQuery] double? latitude, [FromQuery] double? longitude, [FromQuery] int days = 3, CancellationToken ct = default)
     {
         if (!ValidCoordinates(latitude, longitude) || days is < 1 or > 7)
             return Invalid("Invalid coordinates or forecast days (1–7).");
@@ -69,17 +68,18 @@ public class ExploreController(PublicApiClient publicApi) : ControllerBase
 
     // Nager.Holidays public calendar (community v4).
     [HttpGet("holidays")]
-    public async Task<IActionResult> Holidays([FromQuery] string country = "US", [FromQuery] int year = 2027, CancellationToken ct = default)
+    public async Task<IActionResult> Holidays([FromQuery] string country = "US", [FromQuery] int? year = null, CancellationToken ct = default)
     {
+        int selectedYear = year ?? DateTime.UtcNow.Year;
         if (!Regex.IsMatch(country ?? "", "^[A-Za-z]{2}$") ||
-            year < DateTime.UtcNow.Year || year > DateTime.UtcNow.Year + 5)
+            selectedYear < DateTime.UtcNow.Year || selectedYear > DateTime.UtcNow.Year + 5)
             return Invalid("Provide a two-letter country code and a year from the current year to five years ahead.");
         return await CallProvider("Nager.Holidays",
-            $"https://nagerholidays.com/api/v4/Holidays/{country.ToUpperInvariant()}/{year}", ct);
+            $"https://nagerholidays.com/api/v4/Holidays/{country.ToUpperInvariant()}/{selectedYear}", ct);
     }
 
-    private static bool ValidCoordinates(double latitude, double longitude) =>
-        double.IsFinite(latitude) && double.IsFinite(longitude) &&
+    private static bool ValidCoordinates(double? latitude, double? longitude) =>
+        latitude.HasValue && longitude.HasValue && double.IsFinite(latitude.Value) && double.IsFinite(longitude.Value) &&
         latitude is >= -90 and <= 90 && longitude is >= -180 and <= 180;
 
     private static bool CurrencyCode(string value) => Regex.IsMatch(value ?? "", "^[A-Za-z]{3}$");

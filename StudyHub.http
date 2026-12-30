@@ -1,0 +1,76 @@
+@base = http://localhost:5080
+
+### Project health
+GET {{base}}/api/info/health
+
+### API information
+GET {{base}}/api/info
+
+### All study tasks
+GET {{base}}/api/tasks
+
+### Filtered tasks
+GET {{base}}/api/tasks?completed=false
+
+### View one
+GET {{base}}/api/tasks/1
+
+### Create a task (201 + Location)
+POST {{base}}/api/tasks
+Content-Type: application/json
+
+{"title":"Build Web API project","course":"Software Development","minutes":45}
+
+### Update task 1
+PUT {{base}}/api/tasks/1
+Content-Type: application/json
+
+{"title":"Review status codes","course":"Web API","minutes":35}
+
+### Mark a task complete
+PATCH {{base}}/api/tasks/1/complete
+
+### Delete task 1 (204)
+DELETE {{base}}/api/tasks/1
+
+### Study summary
+GET {{base}}/api/tasks/stats
+
+### 400 Invalid input
+POST {{base}}/api/tasks
+Content-Type: application/json
+
+{"title":"","course":"","minutes":0}
+
+### 404 Not found
+GET {{base}}/api/tasks/99999
+
+### 403 Forbidden
+GET {{base}}/api/admin/summary
+
+### 409 Conflict: send the same valid POST twice
+POST {{base}}/api/tasks
+Content-Type: application/json
+
+{"title":"Unique assignment","course":"Web API","minutes":20}
+
+### Current weather - Open-Meteo
+GET {{base}}/api/explore/weather?latitude=35.69&longitude=51.39
+
+### 3-day forecast - Open-Meteo
+GET {{base}}/api/explore/forecast?latitude=35.69&longitude=51.39&days=3
+
+### Book search - Open Library
+GET {{base}}/api/explore/books?q=computer%20networks&limit=3
+
+### Exchange rate - Frankfurter
+GET {{base}}/api/explore/rates?from=USD&to=EUR
+
+### Conversion - Frankfurter + our calculation
+GET {{base}}/api/explore/convert?amount=100&from=USD&to=EUR
+
+### Public holidays - Nager.Holidays
+GET {{base}}/api/explore/holidays?country=US
+
+### 405 Method not allowed
+POST {{base}}/api/info/health
